@@ -1,149 +1,211 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Image Slider</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Image Slider</title>
+    <style>
+        .slide-section {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #faf8f6;
+            overflow: hidden;
+            position: relative;
+        }
 
-  body {
-    width: 100vw;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #faf8f6;
-    overflow: hidden;
-    position: relative;
-  }
+        .bg-panel {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            will-change: transform;
+            clip-path: polygon(32% 0%, 100% 0%, 68% 100%, 0% 100%);
+        }
 
-  .bg-panel {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 0;
-    will-change: transform;
-    clip-path: polygon(32% 0%, 100% 0%, 68% 100%, 0% 100%);
-  }
+        .bg-panel.waiting {
+            transform: translateY(100%);
+        }
 
-  .bg-panel.waiting { transform: translateY(100%); }
-  .bg-panel.active  { animation: bgUp 1s cubic-bezier(0.22,0.61,0.36,1) forwards; }
-  .bg-panel.exiting { animation: bgOut 1s cubic-bezier(0.22,0.61,0.36,1) forwards; }
-  .bg-panel.done    { transform: translateY(-110%); }
+        .bg-panel.active {
+            animation: bgUp 1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
 
-  @keyframes bgUp {
-    from { transform: translateY(105%); }
-    to   { transform: translateY(0);    }
-  }
-  @keyframes bgOut {
-    from { transform: translateY(0);    }
-    to   { transform: translateY(-110%); }
-  }
+        .bg-panel.exiting {
+            animation: bgOut 1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
 
-  /* Outer box */
-  .outer-box {
-    width: 1000px;
-    height: 620px;
-    border-radius: 36px;
-    background: rgba(255,255,255,0.72);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border: 1.5px solid rgba(255,255,255,0.94);
-    box-shadow:
-      0 12px 60px rgba(160,130,200,0.18),
-      0 2px 16px rgba(200,180,230,0.12),
-      inset 0 1px 0 rgba(255,255,255,0.98);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    position: relative;
-    z-index: 2;
-  }
+        .bg-panel.done {
+            transform: translateY(-110%);
+        }
 
-  .inner-box {
-    width: 100%;
-    height: 100%;
-    border-radius: 24px;
-    overflow: hidden;
-    position: relative;
-    background: #ede8ea;
-  }
+        @keyframes bgUp {
+            from {
+                transform: translateY(105%);
+            }
 
-  .slide {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 24px;
-    will-change: transform, opacity;
-  }
+            to {
+                transform: translateY(0);
+            }
+        }
 
-  .slide.active  { animation: slideIn 1s cubic-bezier(0.22,0.61,0.36,1) forwards; z-index: 2; }
-  .slide.exiting { animation: slideOut 1s cubic-bezier(0.22,0.61,0.36,1) forwards; z-index: 1; }
-  .slide.waiting { transform: translateY(100%); opacity: 0; z-index: 0; }
-  .slide.done    { transform: translateY(-105%); opacity: 0; z-index: 0; }
+        @keyframes bgOut {
+            from {
+                transform: translateY(0);
+            }
 
-  @keyframes slideIn {
-    from { transform: translateY(100%); opacity: 0.5; }
-    to   { transform: translateY(0);    opacity: 1;   }
-  }
-  @keyframes slideOut {
-    from { transform: translateY(0);     opacity: 1;   }
-    to   { transform: translateY(-108%); opacity: 0.4; }
-  }
-</style>
+            to {
+                transform: translateY(-110%);
+            }
+        }
+
+        /* Outer box */
+        .outer-box {
+            width: 1000px;
+            height: 620px;
+            border-radius: 36px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1.5px solid rgba(255, 255, 255, 0.94);
+            box-shadow:
+                0 12px 60px rgba(160, 130, 200, 0.18),
+                0 2px 16px rgba(200, 180, 230, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.98);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .inner-box {
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            background: #ede8ea;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 24px;
+            will-change: transform, opacity;
+        }
+
+        .slide.active {
+            animation: slideIn 1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            z-index: 2;
+        }
+
+        .slide.exiting {
+            animation: slideOut 1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            z-index: 1;
+        }
+
+        .slide.waiting {
+            transform: translateY(100%);
+            opacity: 0;
+            z-index: 0;
+        }
+
+        .slide.done {
+            transform: translateY(-105%);
+            opacity: 0;
+            z-index: 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0.5;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-108%);
+                opacity: 0.4;
+            }
+        }
+
+        @media (max-width:1000px) {
+            .outer-box {
+                width: 94vw;
+                height: 58.5vw;
+            }
+        }
+    </style>
 </head>
-<body>
 
-<!-- Diagonal background panels -->
-<div class="bg-panel active"  style="background:#e2d9f3;" id="bp0"></div>
-<div class="bg-panel waiting" style="background:#c8dff0;" id="bp1"></div>
-<div class="bg-panel waiting" style="background:#f5dfc5;" id="bp2"></div>
-<div class="bg-panel waiting" style="background:#c5e8d8;" id="bp3"></div>
-<div class="bg-panel waiting" style="background:#f2cedd;" id="bp4"></div>
+<body style="margin: 0; width: 100vw;">
 
-<!-- Card -->
-<div class="outer-box">
-  <div class="inner-box">
-    <img class="slide active"  src="image.png" alt=""/>
-    <img class="slide waiting" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=85&fit=crop" alt=""/>
-    <img class="slide waiting" src="https://images.unsplash.com/photo-1488161628813-04466f872be2?w=900&q=85&fit=crop" alt=""/>
-    <img class="slide waiting" src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=900&q=85&fit=crop" alt=""/>
-    <img class="slide waiting" src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=900&q=85&fit=crop" alt=""/>
-  </div>
-</div>
+    <div class="slide-section">
+        <!-- Diagonal background panels -->
+        <div class="bg-panel active" style="background:#c8dff0;" id="bp1"></div>
+        <div class="bg-panel waiting" style="background:#f5dfc5;" id="bp2"></div>
+        <div class="bg-panel waiting" style="background:#c5e8d8;" id="bp3"></div>
+        <div class="bg-panel waiting" style="background:#f2cedd;" id="bp4"></div>
 
-<script>
-  const total = 5;
-  let current = 0;
+        <!-- Card -->
+        <div class="outer-box">
+            <div class="inner-box">
+                <a href="/ai-ml-solutions/"><img class="slide active" src="image2.png" alt="AI & ML Solutions" /></a>
+                <a href="/application-development-services/"><img class="slide waiting" src="image3.png" alt="Application Development" /></a>
+                <a href="/devops/"><img class="slide waiting" src="image4.png" alt="Data Engineering" /></a>
+                <a href="/staff-augmentation/"><img class="slide waiting" src="image5.png" alt="Staff Augmentation" /></a>
+            </div>
+        </div>
+    </div>
 
-  const slides = () => Array.from(document.querySelectorAll('.slide'));
-  const panels = () => Array.from(document.querySelectorAll('.bg-panel'));
+    <script>
+        const total = 4;
+        let current = 0;
 
-  function setState(els, prev, cur) {
-    els.forEach((el, i) => {
-      const base = el.tagName === 'IMG' ? 'slide' : 'bg-panel';
-      el.className = base;
-      if (i === prev)       el.classList.add('exiting');
-      else if (i === cur)   el.classList.add('active');
-      else if (i < cur)     el.classList.add('done');
-      else                  el.classList.add('waiting');
-    });
-  }
+        const slides = () => Array.from(document.querySelectorAll('.slide'));
+        const panels = () => Array.from(document.querySelectorAll('.bg-panel'));
 
-  function goTo(next) {
-    if (next === current) return;
-    const prev = current;
-    current = next;
-    setState(slides(), prev, current);
-    setState(panels(), prev, current);
-  }
+        function setState(els, prev, cur) {
+            els.forEach((el, i) => {
+                const base = el.tagName === 'IMG' ? 'slide' : 'bg-panel';
+                el.className = base;
+                if (i === prev) el.classList.add('exiting');
+                else if (i === cur) el.classList.add('active');
+                else if (i < cur) el.classList.add('done');
+                else el.classList.add('waiting');
+            });
+        }
 
-  setInterval(() => goTo((current + 1) % total), 4000);
-</script>
+        function goTo(next) {
+            if (next === current) return;
+            const prev = current;
+            current = next;
+            setState(slides(), prev, current);
+            setState(panels(), prev, current);
+        }
+
+        setInterval(() => goTo((current + 1) % total), 4000);
+    </script>
 </body>
+
 </html>
